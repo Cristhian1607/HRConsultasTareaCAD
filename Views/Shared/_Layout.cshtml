@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] — Portal RR.HH. AdventureWorks</title>
+    <link rel="stylesheet" href="~/css/site.css" />
+</head>
+<body>
+    <header class="site-header">
+        <div class="header-inner">
+            <div class="brand">
+                <span class="brand-mark">AW</span>
+                <div class="brand-text">
+                    <span class="brand-title">AdventureWorks</span>
+                    <span class="brand-sub">Portal de Recursos Humanos</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-content">
+        @RenderBody()
+    </main>
+
+    <footer class="site-footer">
+        <span>AdventureWorks HR Portal &mdash; ASP.NET Core MVC + ADO.NET</span>
+    </footer>
+</body>
+</html>

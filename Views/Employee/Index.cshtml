@@ -1,0 +1,176 @@
+@model EmployeeFilterViewModel
+@{
+    ViewData["Title"] = "Consulta de Empleados";
+}
+
+<div class="page-header">
+    <h1 class="page-title">Consulta de Empleados</h1>
+    <p class="page-subtitle">Base de datos: <strong>AdventureWorks</strong> &mdash; Recursos Humanos</p>
+</div>
+
+<!--Panel de Filtros -->
+<section class="filter-panel">
+    <form method="get" asp-action="Index" asp-controller="Employee">
+        <div class="filter-grid">
+
+            <!-- Nombre -->
+            <div class="filter-field">
+                <label for="name">Nombre del empleado</label>
+                <input type="text"
+                       id="name"
+                       name="name"
+                       value="@Model.Name"
+                       placeholder="Búsqueda parcial..."
+                       class="input-text" />
+            </div>
+
+            <!-- Departamento -->
+            <div class="filter-field">
+                <label for="departmentId">Departamento</label>
+                <select id="departmentId" name="departmentId" class="input-select">
+                    <option value="">— Todos —</option>
+                    @foreach (var d in Model.Departments)
+                    {
+                        <option value="@d.DepartmentID"
+                                selected="@(Model.DepartmentId == d.DepartmentID ? "selected" : null)">
+                            @d.Name
+                        </option>
+                    }
+                </select>
+            </div>
+
+            <!-- Job Title -->
+            <div class="filter-field">
+                <label for="jobTitle">Puesto (Job Title)</label>
+                <select id="jobTitle" name="jobTitle" class="input-select">
+                    <option value="">— Todos —</option>
+                    @foreach (var t in Model.JobTitles)
+                    {
+                        <option value="@t" selected="@(Model.JobTitle == t ? "selected" : null)">@t</option>
+                    }
+                </select>
+            </div>
+
+            <!-- Turno -->
+            <div class="filter-field">
+                <label for="shiftId">Turno (Shift)</label>
+                <select id="shiftId" name="shiftId" class="input-select">
+                    <option value="">— Todos —</option>
+                    @foreach (var s in Model.Shifts)
+                    {
+                        <option value="@s.ShiftID"
+                                selected="@(Model.ShiftId == s.ShiftID ? "selected" : null)">
+                            @s.Name
+                        </option>
+                    }
+                </select>
+            </div>
+
+            <!-- Ordenar por -->
+            <div class="filter-field">
+                <label for="sortBy">Ordenar por</label>
+                <select id="sortBy" name="sortBy" class="input-select">
+                    <option value="name"       selected="@(Model.SortBy == "name" ? "selected" : null)">Nombre</option>
+                    <option value="department" selected="@(Model.SortBy == "department" ? "selected" : null)">Departamento</option>
+                </select>
+            </div>
+
+            <!-- Solo activos -->
+            <div class="filter-field filter-check">
+                <label class="checkbox-label">
+                    <input type="checkbox"
+                           name="onlyActive"
+                           value="true"
+                           @(Model.OnlyActive ? "checked" : "") />
+                    Solo empleados activos
+                </label>
+                @* Hidden para enviar false cuando el checkbox no está marcado *@
+                <input type="hidden" name="onlyActive" value="false" />
+            </div>
+
+        </div>
+
+        <div class="filter-actions">
+            <button type="submit" class="btn-primary">Buscar</button>
+            <a asp-action="Index" class="btn-secondary">Limpiar filtros</a>
+        </div>
+    </form>
+</section>
+
+<!-- Resumen y conteo por departamento-->
+@if (Model.CountByDepartment.Any())
+{
+    <section class="dept-summary">
+        <h2 class="section-label">Empleados activos por departamento</h2>
+        <div class="dept-chips">
+            @foreach (var kv in Model.CountByDepartment.OrderByDescending(x => x.Value))
+            {
+                <span class="dept-chip">
+                    <span class="chip-name">@kv.Key</span>
+                    <span class="chip-count">@kv.Value</span>
+                </span>
+            }
+        </div>
+    </section>
+}
+
+<!--Tabla de resultados-->
+<section class="results-section">
+    <div class="results-header">
+        <h2 class="section-label">Resultados</h2>
+        <span class="results-count">@Model.Employees.Count empleado(s) encontrado(s)</span>
+    </div>
+
+    @if (!Model.Employees.Any())
+    {
+        <div class="empty-state">
+            <p>No se encontraron empleados con los filtros seleccionados.</p>
+        </div>
+    }
+    else
+    {
+        <div class="table-wrapper">
+            <table class="employee-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nombre completo</th>
+                        <th>Puesto</th>
+                        <th>Departamento</th>
+                        <th>Turno</th>
+                        <th>Fecha ingreso</th>
+                        <th title="Reto: antigüedad">Antigüedad</th>
+                        <th>Estado</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var emp in Model.Employees)
+                    {
+                        <tr class="@(emp.IsActive ? "" : "row-inactive")">
+                            <td class="td-id">@emp.BusinessEntityID</td>
+                            <td class="td-name">@emp.FullName</td>
+                            <td>@emp.JobTitle</td>
+                            <td><span class="badge-dept">@emp.Department</span></td>
+                            <td>@emp.Shift</td>
+                            <td>@emp.HireDate.ToString("dd/MM/yyyy")</td>
+                            <td class="td-years">
+                                @emp.YearsOfService
+                                <span class="years-label">año(s)</span>
+                            </td>
+                            <td>
+                                @if (emp.IsActive)
+                                {
+                                    <span class="badge-active">Activo</span>
+                                }
+                                else
+                                {
+                                    <span class="badge-inactive">Inactivo</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
